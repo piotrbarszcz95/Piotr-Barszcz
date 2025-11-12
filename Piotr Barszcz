@@ -1,0 +1,123 @@
+// Folder structure:
+// piotr-barszcz-map/
+// ├── index.html
+// ├── photos.json
+// ├── css/style.css
+// ├── js/main.js
+// ├── photos/example1.jpg
+// ├── photos/example2.jpg
+// └── README.md
+
+/* index.html */
+/*
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Piotr Barszcz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="css/style.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<div id="sidebar">
+  <input type="text" id="search" placeholder="Szukaj stacji...">
+  <div id="filters">
+    <label><input type="checkbox" value="stacja" checked> Stacje</label>
+    <label><input type="checkbox" value="lokomotywa" checked> Lokomotywy</label>
+    <label><input type="checkbox" value="linia" checked> Linie</label>
+    <label><input type="checkbox" value="infrastruktura" checked> Infrastruktura</label>
+  </div>
+  <ul id="list"></ul>
+</div>
+
+<div id="map"></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
+*/
+
+/* css/style.css */
+/*
+body { margin:0; padding:0; display:flex; height:100vh; font-family: Arial, sans-serif; }
+#sidebar { width: 300px; background: #f8f9fa; padding: 10px; overflow-y: auto; border-right: 1px solid #ccc; }
+#map { flex:1; }
+#filters label { display:block; margin-bottom:5px; }
+#list { list-style:none; padding:0; margin-top:10px; }
+#list li { cursor:pointer; padding:5px; border-bottom:1px solid #ddd; }
+#list li:hover { background:#e2e6ea; }
+.leaflet-popup-content img { width: 100%; border-radius: 8px; display:block; margin-top:5px; }
+*/
+
+/* js/main.js */
+/*
+const map = L.map('map').setView([52.534, 17.595], 10);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap',
+  maxZoom: 19,
+}).addTo(map);
+
+let markers = [];
+
+fetch('photos.json')
+  .then(res => res.json())
+  .then(data => {
+    data.forEach(point => {
+      const marker = L.marker([point.lat, point.lng]).addTo(map);
+      marker.bindPopup(`<h3>${point.title}</h3><p>${point.description}</p><img src="${point.image}" alt="${point.title}">`);
+      markers.push({marker: marker, data: point});
+
+      const li = document.createElement('li');
+      li.textContent = point.title;
+      li.onclick = () => { map.setView([point.lat, point.lng], 14); marker.openPopup(); };
+      document.getElementById('list').appendChild(li);
+    });
+
+    // Filter functionality
+    const checkboxes = document.querySelectorAll('#filters input[type=checkbox]');
+    checkboxes.forEach(cb => cb.addEventListener('change', filterMarkers));
+
+    function filterMarkers() {
+      const activeCategories = Array.from(checkboxes).filter(c => c.checked).map(c => c.value);
+      markers.forEach(obj => {
+        if(activeCategories.includes(obj.data.category)) {
+          obj.marker.addTo(map);
+        } else {
+          map.removeLayer(obj.marker);
+        }
+      });
+    }
+
+    // Search functionality
+    const searchInput = document.getElementById('search');
+    searchInput.addEventListener('input', () => {
+      const term = searchInput.value.toLowerCase();
+      markers.forEach(obj => {
+        const li = Array.from(document.getElementById('list').children).find(l => l.textContent === obj.data.title);
+        if(obj.data.title.toLowerCase().includes(term)) {
+          li.style.display = 'block';
+          obj.marker.addTo(map);
+        } else {
+          li.style.display = 'none';
+          map.removeLayer(obj.marker);
+        }
+      });
+    });
+  });
+*/
+
+/* photos.json example */
+/*
+[
+  {"title":"Stacja Gniezno Wąskotorowe","description":"Parowóz Px48-1919 przygotowany do odjazdu.","category":"stacja","lat":52.534,"lng":17.595,"image":"photos/example1.jpg"},
+  {"title":"Lokomotywa Ty2-953","description":"Manewry na stacji Wągrowiec.","category":"lokomotywa","lat":52.808,"lng":17.200,"image":"photos/example2.jpg"}
+]
+*/
+
+/* README.md */
+/*
+# Piotr Barszcz - Interaktywna Mapa Zdjęć Kolei
